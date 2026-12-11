@@ -4,9 +4,13 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
+// Total images in /public/success-stories, named "SuccessStory (N).jpeg".
+// Newest stories have the highest numbers and are shown first.
+const TOTAL_STORIES = 37;
+
 const images = Array.from(
-  { length: 24 },
-  (_, i) => `/success-stories/SuccessStory (${i + 1}).jpeg`,
+  { length: TOTAL_STORIES },
+  (_, i) => `/success-stories/SuccessStory (${TOTAL_STORIES - i}).jpeg`,
 );
 
 const VISIBLE = 4;
