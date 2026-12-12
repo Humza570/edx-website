@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "edxconsultants-com",
+    "title": "EdX Consultants",
+    "version": "1.0.0"
+  },
+  "description": "Read-only information about EdX Consultants, a study abroad consultancy in Pakistan: services, destinations, offices and contact details.",
+  "documentationUrl": "https://edxconsultants.com/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://edxconsultants.com/api/mcp"
+  },
+  "capabilities": {
+    "tools": { "listChanged": false }
+  },
+  "authentication": { "required": false },
+  "tools": ["list_services", "list_destinations", "get_contact_info"]
+}

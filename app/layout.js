@@ -3,12 +3,68 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import "flag-icons/css/flag-icons.min.css";
 import Script from "next/script";
+import WebMCP from "@/app/components/WebMCP";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, CONTACT, BRANCHES, SOCIALS, COUNTRIES } from "@/lib/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["EducationalOrganization", "ProfessionalService"],
+      "@id": `${SITE_URL}/#organization`,
+      name: "EdX Consultants Pvt Ltd",
+      alternateName: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/Edx_Logo.png`,
+      image: `${SITE_URL}/og-image.jpg`,
+      description: SITE_DESCRIPTION,
+      telephone: CONTACT.phone,
+      email: CONTACT.email,
+      areaServed: { "@type": "Country", name: "Pakistan" },
+      knowsAbout: ["Study abroad", "University admissions", "Student visas", "Scholarships", ...COUNTRIES.map((c) => `Study in ${c.name}`)],
+      address: BRANCHES.map((b) => ({
+        "@type": "PostalAddress",
+        streetAddress: b.street,
+        addressLocality: b.city,
+        ...(b.postalCode ? { postalCode: b.postalCode } : {}),
+        addressCountry: b.country,
+      })),
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: CONTACT.phone,
+        email: CONTACT.email,
+        contactType: "customer service",
+        areaServed: "PK",
+        availableLanguage: ["English", "Urdu"],
+      },
+      sameAs: SOCIALS,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: "EdX Consultants | Education Consultants in Pakistan",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 export const metadata = {
   title: "EdX Consultants | Education Consultants in Pakistan",
   description:
-    "EdX Consultants Pvt Ltd – Your trusted study abroad consultancy firm...",
+    SITE_DESCRIPTION,
   metadataBase: new URL("https://edxconsultants.com"),
+  alternates: { canonical: "./" },
   openGraph: {
     title: "EdX Consultants | Education Consultants in Pakistan",
     description:
@@ -63,6 +119,11 @@ export default function RootLayout({ children }) {
         </noscript>
         {/* End Meta Pixel Code */}
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+        <WebMCP />
         <Navbar />
         {children}
         <Footer />
