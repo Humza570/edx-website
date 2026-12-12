@@ -1,6 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState } from "react";
+
+// Headless browsers / old devices without WebGL would otherwise crash the whole page.
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+class GlobeBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {}
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -246,9 +267,10 @@ export default function Countries() {
   const globeSize = screenWidth < 400 ? 220 : screenWidth < 768 ? 260 : 420;
 
   useEffect(() => {
-    import("react-globe.gl").then((mod) =>
-      setGlobeComponent(() => mod.default),
-    );
+    if (!hasWebGL()) return;
+    import("react-globe.gl")
+      .then((mod) => setGlobeComponent(() => mod.default))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -303,6 +325,7 @@ export default function Countries() {
         }}
       >
         {GlobeComponent ? (
+          <GlobeBoundary>
           <GlobeComponent
             ref={globeRef}
             onGlobeReady={() => setGlobeReady(true)}
@@ -324,6 +347,7 @@ export default function Countries() {
             atmosphereColor="#2100B1"
             atmosphereAltitude={0.18}
           />
+          </GlobeBoundary>
         ) : (
           <div
             style={{
