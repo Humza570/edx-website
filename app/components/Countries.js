@@ -22,7 +22,7 @@ class GlobeBoundary extends Component {
     return this.state.failed ? null : this.props.children;
   }
 }
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import {
   ArrowRight,
   GraduationCap,
@@ -251,6 +251,7 @@ const LIST_HEIGHT = 6 * ROW_HEIGHT + 40;
 export default function Countries() {
   const globeRef = useRef(null);
   const containerRef = useRef(null);
+  const nearViewport = useInView(containerRef, { margin: "200px" });
   const [globeReady, setGlobeReady] = useState(false);
   const [selected, setSelected] = useState(countries[0]);
   const [GlobeComponent, setGlobeComponent] = useState(null);
@@ -267,11 +268,19 @@ export default function Countries() {
   const globeSize = screenWidth < 400 ? 220 : screenWidth < 768 ? 260 : 420;
 
   useEffect(() => {
-    if (!hasWebGL()) return;
+    if (!nearViewport || GlobeComponent || !hasWebGL()) return;
+    let cancelled = false;
     import("react-globe.gl")
-      .then((mod) => setGlobeComponent(() => mod.default))
+      .then((mod) => { if (!cancelled) setGlobeComponent(() => mod.default); })
       .catch(() => {});
-  }, []);
+    return () => { cancelled = true; };
+  }, [nearViewport, GlobeComponent]);
+
+  useEffect(() => {
+    if (!globeReady || !globeRef.current) return;
+    if (nearViewport) globeRef.current.resumeAnimation();
+    else globeRef.current.pauseAnimation();
+  }, [nearViewport, globeReady]);
 
   useEffect(() => {
     if (!globeReady || !globeRef.current) return;
@@ -282,12 +291,18 @@ export default function Countries() {
     globe.pointOfView({ lat: 30, lng: 30, altitude: 2.0 });
     const el = containerRef.current;
     if (el) {
-      el.addEventListener("mouseenter", () => {
+      const stopRotation = () => {
         globe.controls().autoRotate = false;
-      });
-      el.addEventListener("mouseleave", () => {
+      };
+      const startRotation = () => {
         globe.controls().autoRotate = true;
-      });
+      };
+      el.addEventListener("mouseenter", stopRotation);
+      el.addEventListener("mouseleave", startRotation);
+      return () => {
+        el.removeEventListener("mouseenter", stopRotation);
+        el.removeEventListener("mouseleave", startRotation);
+      };
     }
   }, [globeReady]);
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
+import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
 // Total images in /public/success-stories, named "SuccessStory (N).jpeg".
@@ -17,6 +18,8 @@ const VISIBLE = 4;
 const AUTO_INTERVAL = 3000;
 
 export default function SuccessStories() {
+  const sectionRef = useRef(null);
+  const inView = useInView(sectionRef);
   const [start, setStart] = useState(0);
   const [lightbox, setLightbox] = useState(null);
   const [loaded, setLoaded] = useState({});
@@ -51,24 +54,14 @@ export default function SuccessStories() {
     idx: (start + i) % images.length,
   }));
 
-  // ── Preload ALL images on mount ──
-  useEffect(() => {
-    images.forEach((src, i) => {
-      const img = new window.Image();
-      img.onload = () => setLoaded((p) => ({ ...p, [i]: true }));
-      img.onerror = () => setLoaded((p) => ({ ...p, [i]: true }));
-      img.src = src;
-    });
-  }, []);
-
   // ── Auto slider ──
   useEffect(() => {
-    if (paused || lightbox !== null) return;
+    if (!inView || paused || lightbox !== null) return;
     const timer = setInterval(() => {
       setStart((s) => (s + 1) % images.length);
     }, AUTO_INTERVAL);
     return () => clearInterval(timer);
-  }, [paused, lightbox]);
+  }, [inView, paused, lightbox]);
 
   // ── Keyboard for lightbox ──
   useEffect(() => {
@@ -92,6 +85,7 @@ export default function SuccessStories() {
 
   return (
     <section
+      ref={sectionRef}
       id="success-stories"
       style={{
         background:
@@ -297,10 +291,14 @@ export default function SuccessStories() {
                     e.currentTarget.style.boxShadow = "none";
                   }}
                 >
-                  {/* Always render img — show when loaded */}
-                  <img
+                  {/* Request only displayed thumbnails, at their rendered size. */}
+                  <Image
                     src={src}
                     alt={`Success Story ${idx + 1}`}
+                    fill
+                    sizes="(max-width: 1328px) 25vw, 308px"
+                    onLoad={() => setLoaded((p) => ({ ...p, [idx]: true }))}
+                    onError={() => setLoaded((p) => ({ ...p, [idx]: true }))}
                     style={{
                       width: "100%",
                       height: "100%",

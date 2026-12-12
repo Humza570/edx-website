@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -126,9 +127,12 @@ export default function Hero() {
           style={{ position: "absolute", inset: 0, zIndex: 0 }}
         >
           {/* photo */}
-          <img
+          <Image
             src={slide.image}
             alt=""
+            fill
+            sizes="100vw"
+            preload={current === 0}
             style={{
               position: "absolute",
               inset: 0,
@@ -173,7 +177,7 @@ export default function Hero() {
         }}
       >
         <div style={{ maxWidth: "860px", width: "100%", margin: "0 auto" }}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={current + "-text"}
               initial={{ opacity: 0, y: 28 }}
