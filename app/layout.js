@@ -92,10 +92,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: webMcpScript() }} />
+      </head>
       <body className="antialiased">
-        <Script id="webmcp-tools" strategy="beforeInteractive">
-          {webMcpScript()}
-        </Script>
         {/* Meta Pixel Code */}
         <Script id="meta-pixel" strategy="afterInteractive">
           {`
