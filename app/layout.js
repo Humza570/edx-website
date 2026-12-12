@@ -3,14 +3,14 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import "flag-icons/css/flag-icons.min.css";
 import Script from "next/script";
-import WebMCP from "@/app/components/WebMCP";
+import { webMcpScript } from "@/lib/webmcp";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, CONTACT, BRANCHES, SOCIALS, COUNTRIES } from "@/lib/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["EducationalOrganization", "ProfessionalService"],
+      "@type": ["Organization", "LocalBusiness", "EducationalOrganization"],
       "@id": `${SITE_URL}/#organization`,
       name: "EdX Consultants Pvt Ltd",
       alternateName: SITE_NAME,
@@ -93,6 +93,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="antialiased">
+        <Script id="webmcp-tools" strategy="beforeInteractive">
+          {webMcpScript()}
+        </Script>
         {/* Meta Pixel Code */}
         <Script id="meta-pixel" strategy="afterInteractive">
           {`
@@ -123,7 +126,6 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-        <WebMCP />
         <Navbar />
         {children}
         <Footer />
