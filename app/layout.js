@@ -93,7 +93,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: webMcpScript() }} />
+        <script id="webmcp-tools" dangerouslySetInnerHTML={{ __html: webMcpScript() }} />
       </head>
       <body className="antialiased">
         {/* Meta Pixel Code */}
