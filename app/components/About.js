@@ -59,6 +59,8 @@ export default function About() {
               <img
                 src="/consultants.jpeg"
                 alt="EdX Consultants Team"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "420px",
@@ -488,6 +490,8 @@ export default function About() {
                 <img
                   src="/Dr.-Syed-Shujaat-Ali-Shah.jpg"
                   alt={ceo.name}
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: "100%",
                     height: "100%",

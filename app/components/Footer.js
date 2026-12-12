@@ -191,7 +191,7 @@ export default function Footer() {
               <span id="iasBadge" data-account-id="7142"></span>
               <Script
                 src="https://www-cdn.icef.com/scripts/iasbadgeid.js"
-                strategy="afterInteractive"
+                strategy="lazyOnload"
                 crossOrigin="anonymous"
               />
             </div>
